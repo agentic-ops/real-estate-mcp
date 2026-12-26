@@ -125,3 +125,15 @@ class TestInvestmentMetrics:
     def test_zero_down_payment_coc_none(self):
         metrics = investment_metrics(500_000, 3_000, 0, 6.5)
         assert metrics["cash_on_cash_return_pct"] is None
+
+
+def test_cash_purchase_still_has_to_fit_tax_budget():
+    result = estimate_affordability(60000, 1500, 400000, 6.5)
+    assert result["max_loan_amount"] == 0
+    assert result["max_purchase_price"] == 218181.82
+    assert result["estimated_monthly_payment"] == result["monthly_housing_budget"] == 300
+
+
+def test_insurance_alone_exceeds_housing_budget():
+    result = estimate_affordability(60000, 1750, 400000, 6.5)
+    assert result["max_purchase_price"] == 0

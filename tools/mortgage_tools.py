@@ -137,7 +137,7 @@ def register_mortgage_tools(mcp: FastMCP) -> None:
         new_payment = monthly_mortgage_payment(principal, new_rate_pct, term_years)
         monthly_savings = current_payment - new_payment
         break_even_month: Optional[int] = None
-        if monthly_savings > 0:
+        if monthly_savings > 0 and closing_costs <= monthly_savings * term_years * 12:
             break_even_month = int(-(-closing_costs // monthly_savings)) or 1
         return json.dumps(
             {
@@ -153,6 +153,8 @@ def register_mortgage_tools(mcp: FastMCP) -> None:
                 "recommendation": (
                     "Refinance likely beneficial if you keep the loan past the "
                     "break-even month."
+                    if break_even_month is not None
+                    else "Closing costs exceed the savings over the loan term."
                     if monthly_savings > 0
                     else "New rate does not lower the payment; refinance not indicated."
                 ),

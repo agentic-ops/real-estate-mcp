@@ -121,13 +121,13 @@ def estimate_affordability(
     monthly_tax_rate = (property_tax_rate_pct / 100.0) / 12.0
 
     budget_after_insurance = max(0.0, available_for_piti - monthly_insurance)
-    if budget_after_insurance <= 0:
+    if available_for_piti < monthly_insurance:
         return {
-            "max_purchase_price": round(down_payment, 2),
+            "max_purchase_price": 0.0,
             "max_loan_amount": 0.0,
             "estimated_monthly_payment": 0.0,
             "monthly_housing_budget": round(available_for_piti, 2),
-            "note": "Existing debts consume the housing budget at this DTI.",
+            "note": "Insurance alone exceeds the housing budget at this DTI.",
         }
 
     if r == 0:
@@ -141,6 +141,10 @@ def estimate_affordability(
     denominator = pi_factor + monthly_tax_rate
     principal = (budget_after_insurance - down_payment * monthly_tax_rate) / denominator
     principal = max(0.0, principal)
+    # If cash alone buys more than the tax budget supports, use only
+    # the portion of the available down payment that fits that budget.
+    if monthly_tax_rate > 0:
+        down_payment = min(down_payment, budget_after_insurance / monthly_tax_rate)
     price = principal + down_payment
     payment = monthly_mortgage_payment(principal, annual_rate_pct, term_years)
     monthly_tax = price * monthly_tax_rate
