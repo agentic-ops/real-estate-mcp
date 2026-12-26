@@ -69,3 +69,19 @@ class TestMortgageTools:
         )
         assert result["monthly_savings"] <= 0
         assert result["break_even_month"] is None
+
+    async def test_no_break_even_after_maturity(self, mcp_server):
+        result = await call_tool_json(
+            mcp_server,
+            "compare_refinance",
+            {
+                "principal": 200000,
+                "current_rate_pct": 6.5,
+                "new_rate_pct": 6.25,
+                "term_years": 5,
+                "closing_costs": 6000,
+            },
+        )
+        assert 0 < result["monthly_savings"] * 60 < 6000
+        assert result["break_even_month"] is None
+        assert "likely beneficial" not in result["recommendation"]
